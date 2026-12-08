@@ -63,3 +63,10 @@
   color: #fff;
   font-weight: 700;
 }
+.app-shell:not(.authenticated) {
+  display: none;
+}
+
+#auth-screen.auth-hidden {
+  display: none;
+}
