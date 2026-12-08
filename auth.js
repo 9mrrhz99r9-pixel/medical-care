@@ -127,3 +127,15 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     startApp(data.session.user);
   }
 });
+
+const logoutButton = document.getElementById('logout-button');
+
+logoutButton.addEventListener('click', async () => {
+  showAuthMessage('ログアウト中です…');
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showAuthMessage('ログアウトできませんでした。');
+  }
+});
