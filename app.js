@@ -50,7 +50,12 @@ function renderChart() { const start = document.getElementById('history-start').
 function renderSearch() { const query = document.getElementById('symptom-search').value.trim().toLowerCase(); const results = []; Object.entries(data.records).forEach(([key,record]) => (record.symptoms || []).forEach(symptom => { if (!query || symptom.name.toLowerCase().includes(query)) results.push({key,symptom}); })); document.getElementById('search-results').innerHTML = results.length ? results.sort((a,b) => b.key.localeCompare(a.key)).map(item => `<div class="search-results-item"><strong>${formatDateShort(item.key)}</strong><span>${escapeHtml(item.symptom.name)}　強さ ${item.symptom.strength}/5　${escapeHtml(item.symptom.duration || '継続時間未入力')}</span><p>${escapeHtml(item.symptom.impact || item.symptom.note || '')}</p></div>`).join('') : '<div class="empty-state">該当する症状の記録はありません。</div>'; }
 document.querySelectorAll('.chart-tab').forEach(tab => tab.addEventListener('click', () => { activeMetric = tab.dataset.metric; document.querySelectorAll('.chart-tab').forEach(item => item.classList.toggle('active', item === tab)); renderChart(); })); document.getElementById('history-start').addEventListener('change', renderChart); document.getElementById('history-end').addEventListener('change', renderChart); document.getElementById('symptom-search').addEventListener('input', renderSearch);
 
-document.getElementById('profile-form').addEventListener('submit', event => { event.preventDefault(); data.profile = Object.fromEntries(new FormData(event.currentTarget)); saveData(); showToast('基本情報を保存しました'); });
+document.getElementById('profile-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  data.profile = Object.fromEntries(new FormData(event.currentTarget));
+  saveData();
+  await saveProfileToCloud(data.profile);
+});
 function renderProfile() { const form = document.getElementById('profile-form'); Object.entries(data.profile).forEach(([name,value]) => { if (form.elements[name]) form.elements[name].value = value; }); }
 async function loadProfileFromCloud() {
   const { data: userData, error: userError } =
