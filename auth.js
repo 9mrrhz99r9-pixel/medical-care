@@ -96,7 +96,7 @@ signupButton.addEventListener('click', async () => {
     });
 
   if (error) {
-    showAuthMessage('登録できませんでした。入力内容を確認してください。');
+    showAuthMessage(`登録できませんでした: ${error.message}`);
     return;
   }
 
