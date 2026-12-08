@@ -111,10 +111,8 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session?.user) {
     startApp(session.user);
   } else if (event === 'SIGNED_OUT') {
-    document.querySelector('.app-shell')
-      .classList.remove('authenticated');
-    authScreen.classList.remove('auth-hidden');
-  }
+  window.location.reload();
+}
 });
 
 supabaseClient.auth.getSession().then(({ data, error }) => {
