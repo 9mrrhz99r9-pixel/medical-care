@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'yorisoi-carte-data-v1';
+const STORAGE_KEY = window.YORISOI_STORAGE_KEY || 'yorisoi-carte-data-v1';
 const today = new Date();
 const dateKey = (date) => { const d = new Date(date); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const displayDate = (key, options = {}) => new Intl.DateTimeFormat('ja-JP', { year:'numeric', month:'long', day:'numeric', weekday:'short', ...options }).format(new Date(`${key}T12:00:00`));
