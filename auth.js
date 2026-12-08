@@ -13,8 +13,29 @@ function showAuthMessage(message) {
 }
 
 async function startApp(user) {
-  window.YORISOI_STORAGE_KEY =
-    `yorisoi-carte-data-v1:${user.id}`;
+  
+const accountStorageKey = `yorisoi-carte-data-v1:${user.id}`;
+const legacyStorageKey = 'yorisoi-carte-data-v1';
+const migrationMarkerKey = 'yorisoi-carte-migrated-v1';
+
+try {
+  const legacyData = localStorage.getItem(legacyStorageKey);
+  const migrationOwner = localStorage.getItem(migrationMarkerKey);
+
+  if (legacyData && !migrationOwner) {
+    if (!localStorage.getItem(accountStorageKey)) {
+      localStorage.setItem(accountStorageKey, legacyData);
+    }
+
+    localStorage.setItem(migrationMarkerKey, user.id);
+  }
+
+  window.YORISOI_STORAGE_KEY = accountStorageKey;
+} catch (error) {
+  showAuthMessage('保存データの引き継ぎに失敗しました。');
+  return;
+}
+
 
   authScreen.classList.add('auth-hidden');
   document.querySelector('.app-shell')
