@@ -52,6 +52,66 @@ document.querySelectorAll('.chart-tab').forEach(tab => tab.addEventListener('cli
 
 document.getElementById('profile-form').addEventListener('submit', event => { event.preventDefault(); data.profile = Object.fromEntries(new FormData(event.currentTarget)); saveData(); showToast('基本情報を保存しました'); });
 function renderProfile() { const form = document.getElementById('profile-form'); Object.entries(data.profile).forEach(([name,value]) => { if (form.elements[name]) form.elements[name].value = value; }); }
+async function loadProfileFromCloud() {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const { data: profile, error } = await supabaseClient
+    .from('profiles')
+    .select('name,birth_date,gender,height,weight,note')
+    .eq('user_id', userData.user.id)
+    .maybeSingle();
+
+  if (error) {
+    showToast('基本情報の読み込みに失敗しました');
+    return;
+  }
+
+  if (!profile) return;
+
+  data.profile = {
+    name: profile.name || '',
+    birthDate: profile.birth_date || '',
+    gender: profile.gender || '',
+    height: profile.height ?? '',
+    weight: profile.weight ?? '',
+    note: profile.note || ''
+  };
+
+  saveData();
+  renderProfile();
+}
+
+async function saveProfileToCloud(profile) {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    showToast('ログイン状態を確認できません');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('profiles')
+    .upsert({
+      user_id: userData.user.id,
+      name: profile.name || null,
+      birth_date: profile.birthDate || null,
+      gender: profile.gender || null,
+      height: profile.height ? Number(profile.height) : null,
+      weight: profile.weight ? Number(profile.weight) : null,
+      note: profile.note || null
+    }, { onConflict: 'user_id' });
+
+  if (error) {
+    showToast('クラウド保存に失敗しました');
+    return;
+  }
+
+  showToast('基本情報をクラウドに保存しました');
+}
 function escapeHtml(value) { return String(value || '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character])); }
 function checkReminders() { const now = new Date(); const current = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`; const medicine = data.medicines.find(item => item.reminder === current); if (medicine && !document.getElementById('notification-banner').classList.contains('hidden')) return; if (medicine) { document.getElementById('notification-title').textContent = `${medicine.name}の服薬時間です`; document.getElementById('notification-text').textContent = `${medicine.dose || ''} ${medicine.timing || ''}`; document.getElementById('notification-banner').classList.remove('hidden'); if ('Notification' in window && Notification.permission === 'granted') new Notification('服薬の時間です', { body:medicine.name }); } }
 document.getElementById('notification-done').addEventListener('click', () => { const banner = document.getElementById('notification-banner'); banner.classList.add('hidden'); selectedDate = dateKey(today); const record = recordFor(selectedDate); const medicine = data.medicines.find(item => `${item.name}の服薬時間です` === document.getElementById('notification-title').textContent); if (medicine) { record.medications[medicine.id] = true; data.records[selectedDate] = record; saveData(); } }); document.getElementById('notification-later').addEventListener('click', () => document.getElementById('notification-banner').classList.add('hidden'));
