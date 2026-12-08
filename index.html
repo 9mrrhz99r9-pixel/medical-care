@@ -11,6 +11,29 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <section id="auth-screen">
+    <div class="auth-panel">
+      <h1>よりそいカルテ</h1>
+      <p>ログインまたは新規登録</p>
+
+      <form id="auth-form">
+        <label>
+          メールアドレス
+          <input type="email" id="auth-email" required>
+        </label>
+
+        <label>
+          パスワード
+          <input type="password" id="auth-password" required minlength="8">
+        </label>
+
+        <button type="submit" id="login-button">ログイン</button>
+        <button type="button" id="signup-button">新規登録</button>
+      </form>
+
+      <p id="auth-message"></p>
+    </div>
+  </section>
   <div class="app-shell">
     <aside class="sidebar" aria-label="メインメニュー">
       <div class="brand"><span class="brand-mark">＋</span><div><strong>よりそいカルテ</strong><small>診察につながる健康記録</small></div></div>
