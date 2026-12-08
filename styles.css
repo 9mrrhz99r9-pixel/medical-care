@@ -13,3 +13,57 @@
 @media (max-width:900px) { .sidebar { position:static; width:100%; height:auto; padding:15px 16px 9px; border-right:0; border-bottom:1px solid var(--line); } .app-shell { display:block; } .brand { padding:0 3px 14px; } .main-nav { display:flex; overflow:auto; gap:4px; padding-bottom:2px; } .nav-item { flex:0 0 auto; width:auto; padding:9px 11px; font-size:12px; gap:6px; } .nav-item span { font-size:16px; } .sidebar-note { display:none; } .main-content { width:100%; margin:0; padding:24px 16px 60px; } .topbar { margin-bottom:35px; } .calendar-layout,.content-two-col { grid-template-columns:1fr; } }
 @media (max-width:560px) { h2 { font-size:25px; } .topbar { margin-bottom:30px; } .welcome-row,.page-intro { display:block; } .welcome-row .primary-button,.page-intro > .primary-button,.page-intro > .secondary-button { margin-top:18px; width:100%; } .home-grid,.quick-grid { grid-template-columns:1fr; } .home-grid { gap:10px; } .today-card,.symptom-card,.medication-card,.appointment-card { min-height:150px; } .form-grid.two,.consult-summary,.detail-grid { grid-template-columns:1fr; } .calendar-day { min-height:55px; padding:6px 5px; } .day-markers { left:5px; bottom:5px; } .calendar-panel,.day-editor,.panel { padding:17px; } .date-filter { margin-top:15px; } .date-filter input { width:calc(50% - 15px); } .search-box { min-width:0; margin-top:13px; } .panel-heading { flex-wrap:wrap; } .notification-banner { left:12px; right:12px; bottom:12px; } }
 @media print { .sidebar,.topbar,.page-intro button,.consultation-settings,.toast,.notification-banner { display:none !important; } .main-content { width:100%; margin:0; padding:0; } .page { display:none !important; } #page-consultation { display:block !important; } }
+#auth-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--paper);
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.auth-panel h1 {
+  color: var(--teal-dark);
+  margin-bottom: 8px;
+}
+
+.auth-panel form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.auth-panel label {
+  display: grid;
+  gap: 7px;
+  font-weight: 700;
+}
+
+.auth-panel input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.auth-panel button {
+  padding: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+}
+
+#app-shell {
+  display: none;
+}
