@@ -89,11 +89,13 @@ signupButton.addEventListener('click', async () => {
 
   showAuthMessage('新規登録中です…');
 
-  const { data, error } =
-    await supabaseClient.auth.signUp({
-      email,
-      password
-    });
+  const { data, error } = await supabaseClient.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo: window.location.origin + window.location.pathname
+  }
+});
 
   if (error) {
     showAuthMessage(`登録できませんでした: ${error.message}`);
