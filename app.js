@@ -16,6 +16,61 @@ function formatTime(value) { return value ? value.slice(0,5) : ''; }
 function formatDateTime(value) { return value ? new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(value)) : ''; }
 function formatDateShort(value) { return value ? new Intl.DateTimeFormat('ja-JP',{month:'short',day:'numeric'}).format(new Date(`${value}T12:00:00`)) : ''; }
 function recordFor(key) { return data.records[key] || { wellness:{}, symptoms:[], medications:{} }; }
+async function saveDailyRecordToCloud(recordDate, record) {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    showToast('ログイン状態を確認できません');
+    return;
+  }
+
+  const wellness = record.wellness || {};
+
+  const payload = {
+    user_id: userData.user.id,
+    record_date: recordDate,
+    bedtime: wellness.bedtime || null,
+    wake_time: wellness.wakeTime || null,
+    sleep_hours: wellness.sleepHours ? Number(wellness.sleepHours) : null,
+    temperature: wellness.temperature ? Number(wellness.temperature) : null,
+    fatigue: wellness.fatigue ? Number(wellness.fatigue) : null,
+    note: wellness.note || null
+  };
+
+  const { data: existing, error: findError } =
+    await supabaseClient
+      .from('daily_records')
+      .select('id')
+      .eq('user_id', userData.user.id)
+      .eq('record_date', recordDate)
+      .maybeSingle();
+
+  if (findError) {
+    showToast('クラウド保存に失敗しました');
+    return;
+  }
+
+  let result;
+
+  if (existing) {
+    result = await supabaseClient
+      .from('daily_records')
+      .update(payload)
+      .eq('id', existing.id);
+  } else {
+    result = await supabaseClient
+      .from('daily_records')
+      .insert(payload);
+  }
+
+  if (result.error) {
+    showToast('クラウド保存に失敗しました');
+    return;
+  }
+
+  showToast('健康記録をクラウドに保存しました');
+}
 function hasRecord(record) { return Boolean(record.wellness && Object.values(record.wellness).some(Boolean) || record.symptoms?.length || Object.values(record.medications || {}).some(Boolean)); }
 
 function showPage(page) { document.querySelectorAll('.page').forEach(section => section.classList.toggle('active-page', section.id === `page-${page}`)); document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.page === page)); const titles = {home:'ホーム',calendar:'カレンダー',medicines:'薬の管理',appointments:'病院・診察',consultation:'診察モード',history:'グラフ・履歴',profile:'基本情報'}; document.getElementById('page-title').textContent = titles[page]; if (page === 'calendar') renderCalendar(); if (page === 'history') renderHistory(); if (page === 'consultation') renderConsultation(); }
